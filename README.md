@@ -84,6 +84,8 @@ Ver [decisiones técnicas completas](docs/decisions/tech-choices.md).
 
 ### 2026-12-02 — Sesión: desbloqueo VM + Ansible unificado
 
+### 2026-12-02 — Desbloqueo VM + Ansible unificado
+
 **VM `ubuntu-24.04`:**
 - Arrancada (estaba apagada, nombre correcto: `ubuntu-24.04` no `ubuntu-26.04`)
 - Contraseña reseteada con `virt-customize --root-password`
@@ -161,7 +163,8 @@ sudo virt-customize -a /var/lib/libvirt/images/ubuntu-24.04.qcow2 \
   --run-command "echo 'XKBLAYOUT=es' > /etc/default/keyboard && echo 'XKBVARIANT=' >> /etc/default/keyboard && echo 'XKBOPTIONS=' >> /etc/default/keyboard"
 sudo virsh start ubuntu-24.04   
 
-## Progreso
+
+### Checklist general
 
 - [x] Preparar el host para KVM/libvirt
 - [x] Crear la primera VM (cloud-init)
@@ -172,5 +175,9 @@ sudo virsh start ubuntu-24.04
 - [x] LXD instalado y primer contenedor
 - [x] Docker / contenedores
 - [x] Segunda VM / multi-nodo
+- [ ] Arrancar `ubuntu-24.04-node2` + SSH key + añadir a inventory
+- [ ] Fijar IPs (reserva DHCP o netplan)
+- [ ] Documentar red y almacenamiento en `docs/`
+- [ ] Roles reutilizables en `automation/ansible/roles/`
 - [ ] Red aislada o bridge
 - [ ] Ampliar el laboratorio   
