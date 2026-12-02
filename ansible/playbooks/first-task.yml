@@ -1,0 +1,26 @@
+---
+- name: Asegurar estado base en la VM
+  hosts: vms
+  become: true
+  tasks:
+    - name: Actualizar sistema
+      apt:
+        update_cache: yes
+        upgrade: full
+        cache_valid_time: 3600
+    - name: Asegurar openssh-server
+      apt:
+        name: openssh-server
+        state: present
+    - name: Verificar sshd activo
+      systemd:
+        name: sshd
+        state: started
+        enabled: true
+    - name: Configurar ufw
+      ufw:
+        state: enabled
+        policy: deny
+        rule: allow
+        port: '22'
+        proto: tcp   
