@@ -80,10 +80,36 @@ Ver [decisiones técnicas completas](docs/decisions/tech-choices.md).
 - `docs/`: runbooks, decisiones y apuntes.
 - `scripts/`: scripts utilitarios.   
 
+## Progreso
+
+### 2026-12-02 — Sesión: desbloqueo VM + Ansible unificado
+
+**VM `ubuntu-24.04`:**
+- Arrancada (estaba apagada, nombre correcto: `ubuntu-24.04` no `ubuntu-26.04`)
+- Contraseña reseteada con `virt-customize --root-password`
+- Keymap español fijado en disco (`virt-customize --run-command`)
+- `openssh-server` instalado y activo
+- IP actual: `192.168.122.107` (DHCP, puede cambiar)
+- SSH key ed25519 configurada (sin contraseña)
+
+**Ansible:**
+- Detectada duplicidad: `ansible/` (raíz) vs `automation/ansible/`
+- Unificado en `automation/ansible/` (eliminado `ansible/` de raíz)
+- `ansible.cfg` actualizado (inventory, key, host_key_checking)
+- `inventories/hosts.yml` con grupo `vms`
+- Playbook `first-task.yml` ejecutado OK: apt upgrade, sshd, ufw
+
+**Pendiente:**
+- [ ] Arrancar `ubuntu-24.04-node2` + SSH key + añadir a inventory
+- [ ] Fijar IPs (reserva DHCP o netplan)
+- [ ] Documentar red y almacenamiento en `docs/`
+- [ ] Roles reutilizables en `automation/ansible/roles/`   
+
 ## Troubleshooting
 
 - [QEMU: Consola gráfica no funcional bajo Wayland](docs/troubleshooting/qemu-wayland-vnc.md)
 - [Segunda VM: disco vacío y cloud-init sin inyectar clave SSH](#segunda-vm-disco-vacío-y-cloud-init-sin-inyectar-clave-ssh)
+- [Teclado en VM: símbolos incorrectos (guion se convertía en /)](#teclado-en-vm-símbolos-incorrectos)   
 
 ### Segunda VM: disco vacío y cloud-init sin inyectar clave SSH
 
@@ -120,6 +146,20 @@ El usuario se crea pero la clave no llega a `authorized_keys`.
     sudo virsh start ubuntu-24.04-node2
 
 **Nota:** Si el usuario ya existe (creado por cloud-init), omitir `useradd` — da error.   
+
+### Teclado en VM: símbolos incorrectos (guion se convertía en /)
+
+**Síntoma:** Al escribir en la consola de la VM (VNC/virt-viewer), el guion `-` aparecía como `/` y otros símbolos estaban desfasados.
+
+**Causa:** El keymap del guest estaba en `en-US` (o similar) en lugar de `es`.
+
+**Solución:** Corregir el keymap en el disco con la VM apagada:
+
+```bash
+sudo virsh destroy ubuntu-24.04
+sudo virt-customize -a /var/lib/libvirt/images/ubuntu-24.04.qcow2 \
+  --run-command "echo 'XKBLAYOUT=es' > /etc/default/keyboard && echo 'XKBVARIANT=' >> /etc/default/keyboard && echo 'XKBOPTIONS=' >> /etc/default/keyboard"
+sudo virsh start ubuntu-24.04   
 
 ## Progreso
 
