@@ -96,17 +96,15 @@ virtualization/   Configuraciones de KVM/libvirt y LXD
 
 ### Checklist general
 
-Entiendo: quieres que se muestre como Markdown renderizado, no dentro de un bloque con botón de copiar. Puedes dejarlo así:
-
 ## Estructura del repositorio
 
-- `automation/` — Inventarios, playbooks y roles de Ansible.
-- `containers/` — Configuraciones de contenedores.
-- `docs/` — Runbooks, decisiones técnicas y troubleshooting.
-- `networking/` — Laboratorios de red.
-- `orchestration/` — Laboratorios de orquestación.
-- `storage/` — Laboratorios de almacenamiento.
-- `virtualization/` — Configuraciones de KVM/libvirt y LXD.
+- `automation/`  Inventarios, playbooks y roles de Ansible.
+- `containers/`  Configuraciones de contenedores.
+- `docs/`  Runbooks, decisiones técnicas y troubleshooting.
+- `networking/`  Laboratorios de red.
+- `orchestration/`  Laboratorios de orquestación.
+- `storage/`  Laboratorios de almacenamiento.
+- `virtualization/`  Configuraciones de KVM/libvirt y LXD.
 
 ## Progreso del proyecto
 
