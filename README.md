@@ -1,183 +1,134 @@
 # infra-lab
 
-**Laboratorio personal de infraestructura, virtualización y automatización.**
+**Laboratorios de infraestructura implementados y documentados de forma reproducible.**
 
-> **Equipo actual:** Ubuntu 24 · 12 GB de RAM · SSD de 256 GB.
-> **Enfoque:** Probar y documentar, no es un entorno de producción.
+`infra-lab` reúne prácticas de virtualización, automatización, redes y almacenamiento. Cada laboratorio documenta su configuración, los pasos realizados, las decisiones técnicas y los problemas encontrados.
 
-## Objetivos
+> **Entorno de referencia:** Ubuntu 24, 12 GB de RAM y SSD de 256 GB.
+> **Alcance:** entorno doméstico de pruebas; no destinado a producción.
 
-- Administrar el host Linux y sus máquinas virtuales.
-- Automatizar tareas repetibles con Ansible.
-- Practicar virtualización con KVM y libvirt.
-- Aprender redes y almacenamiento mediante ejercicios pequeños.
-- Documentar decisiones, comandos y resultados para poder repetirlos.
+## Objetivos del proyecto
 
-## VMs
+- Mantener laboratorios de infraestructura que puedan repetirse y verificarse.
+- Documentar las configuraciones y los procedimientos usados en cada práctica.
+- Registrar decisiones, limitaciones y soluciones a problemas técnicos.
+- Avanzar desde una VM individual hacia escenarios con varios nodos.
 
-| Nombre | SO | RAM | vCPUs | Disco |
-|--------|-----|-----|-------|-------|
-| ubuntu-24.04 | Ubuntu 24.04 LTS | 4G | 2 | 20G |
-| ubuntu-24.04-node2 | Ubuntu 24.04 LTS | 2G | 1 | 10G |   
+## Entorno actual
 
-## Uso rápido
+| Recurso | Configuración |
+| --- | --- |
+| Sistema del host | Ubuntu 24 |
+| Memoria | 12 GB |
+| Almacenamiento | SSD de 256 GB |
+| Hipervisor | KVM/QEMU y libvirt |
+| Red inicial de las VMs | NAT de libvirt |
 
-Ver [runbook de creación de VMs](docs/runbooks/create-vm.md).
+Las direcciones IP de las VMs se asignan mediante DHCP y pueden cambiar. Consulta el inventario de Ansible para la configuración vigente.
 
-| Acción | Comando |
-|--------|---------|
-| Crear VM | `sudo virt-install --name <nombre> --ram 4096 --vcpus 2 ...` |
-| Ver IP | `sudo virsh domifaddr <nombre>` |
-| Conectar | `ssh aliciaserver@<ip>` |
+## Inventario de máquinas virtuales
 
-## Ansible
+| VM | Sistema operativo | RAM | vCPU | Disco | Estado |
+| --- | --- | ---: | ---: | ---: | --- |
+| `ubuntu-24.04` | Ubuntu 24.04 LTS | 4 GB | 2 | 20 GB | Operativa |
+| `ubuntu-24.04-node2` | Ubuntu 24.04 LTS | 2 GB | 1 | 10 GB | En preparación |
 
-Ver [runbook de Ansible](docs/runbooks/ansible-setup.md).
+## Estado y evolución
 
-| Acción | Comando |
-|--------|---------|
-| Probar conexión | `ansible -i ~/infra-lab/automation/ansible/inventories/hosts.yml all -m ping` |
-| Ejecutar playbook | `ansible-playbook -i ~/infra-lab/automation/ansible/inventories/hosts.yml ~/infra-lab/automation/ansible/playbooks/setup.yml`
+### Base del laboratorio
 
-## Estado (2026-11-20)
+- Creación de `ubuntu-24.04` mediante cloud image y cloud-init.
+- Acceso SSH a la VM principal mediante clave.
+- Ansible instalado en el host.
+- Configuración de Ansible consolidada en `automation/ansible/`.
+- Primer playbook ejecutado para actualizar paquetes y configurar servicios del sistema.
+- Despliegue de Nginx registrado en la documentación previa del proyecto.
 
-- VM `ubuntu-24.04` creada con cloud image + cloud-init
-- IP: asignada por DHCP en la red NAT de libvirt
-- Usuario: aliciaserver
-- SSH operativo
-- Kernel: 6.8.0-151-generic
-- Ansible instalado en el host
-- Nginx desplegado en la VM vía playbook
+### Siguiente hito: segundo nodo
 
-## Hardware y decisiones técnicas
+El próximo objetivo es preparar `ubuntu-24.04-node2`:
 
-| Recurso | Situación actual | Decisión |
+1. Arrancar la VM.
+2. Configurar y comprobar el acceso SSH mediante clave.
+3. Añadir la VM al inventario de Ansible.
+4. Verificar la conexión desde Ansible.
+
+El hito se considerará completado cuando la VM arranque, el acceso SSH funcione y Ansible pueda comunicarse con ella.
+
+## Hoja de ruta
+
+| Área | Estado | Próximo paso |
 | --- | --- | --- |
-| Memoria | 12 GB de RAM | Limitar VMs a 6–7 GB conjuntos |
-| Almacenamiento | SSD de 256 GB | Discos dinámicos, control de espacio |
-| CPU | Pendiente de documentar | Comprobar virtualización antes de cargar |
-| Red física | Pendiente de documentar | NAT de libvirt; bridge/VLAN solo con necesidad |
+| KVM/libvirt y primera VM | Implementado | Mantener los procedimientos actualizados |
+| Configuración base de Ansible | Implementada | Incorporar el segundo nodo al inventario |
+| Laboratorio de varios nodos | En preparación | Completar el hito de `ubuntu-24.04-node2` |
+| Roles reutilizables de Ansible | Pendiente | Crear y documentar los primeros roles |
+| Redes avanzadas y almacenamiento | Planificado | Ampliar los laboratorios cuando estén definidos sus procedimientos |
+| Orquestación | Planificado | Documentar pruebas cuando se incorporen al entorno |
 
-## Decisiones
+## Documentación
 
-- **Cloud-init + cloud image** para crear VMs (reproducible, sin instalador interactivo).
-- **NAT al principio:** conectividad sin tocar la red física.
- **VLAN, bonding, Ceph, OpenStack:** aplazados hasta tener nodos o caso de uso claro.
-- **No guardar imágenes de VM ni secretos en Git.**
-
----   
-Ver [decisiones técnicas completas](docs/decisions/tech-choices.md).   
-
-## Estructura del repositorio
-
-- `virtualization/kvm/`: cloud-init, redes y VMs (KVM/QEMU + libvirt).
-- `virtualization/lxd/`: contenedores de sistema (LXD).
-- `containers/`: Docker Compose.
-- `automation/ansible/`: inventarios, playbooks y roles.
-- `networking/`: VLAN, bonding, iptables.
-- `storage/`: Ceph, iSCSI, NFS.
-- `orchestration/`: CloudStack, MicroCloud, OpenStack.
-- `docs/`: runbooks, decisiones y apuntes.
-- `scripts/`: scripts utilitarios.   
-
-## Progreso
-
-### 2026-12-02 — Sesión: desbloqueo VM + Ansible unificado
-
-### 2026-12-02 — Desbloqueo VM + Ansible unificado
-
-**VM `ubuntu-24.04`:**
-- Arrancada (estaba apagada, nombre correcto: `ubuntu-24.04` no `ubuntu-26.04`)
-- Contraseña reseteada con `virt-customize --root-password`
-- Keymap español fijado en disco (`virt-customize --run-command`)
-- `openssh-server` instalado y activo
-- IP actual: `192.168.122.107` (DHCP, puede cambiar)
-- SSH key ed25519 configurada (sin contraseña)
-
-**Ansible:**
-- Detectada duplicidad: `ansible/` (raíz) vs `automation/ansible/`
-- Unificado en `automation/ansible/` (eliminado `ansible/` de raíz)
-- `ansible.cfg` actualizado (inventory, key, host_key_checking)
-- `inventories/hosts.yml` con grupo `vms`
-- Playbook `first-task.yml` ejecutado OK: apt upgrade, sshd, ufw
-
-**Pendiente:**
-- [ ] Arrancar `ubuntu-24.04-node2` + SSH key + añadir a inventory
-- [ ] Fijar IPs (reserva DHCP o netplan)
-- [ ] Documentar red y almacenamiento en `docs/`
-- [ ] Roles reutilizables en `automation/ansible/roles/`   
+- [Crear una máquina virtual](docs/runbooks/create-vm.md)
+- [Configurar Ansible](docs/runbooks/ansible-setup.md)
+- [Decisiones técnicas](docs/decisions/tech-choices.md)
+- [Límites del hardware](docs/decisions/hardware-limits.md)
+- [Red del laboratorio](docs/network.md)
+- [Almacenamiento](docs/storage.md)
 
 ## Troubleshooting
 
-- [QEMU: Consola gráfica no funcional bajo Wayland](docs/troubleshooting/qemu-wayland-vnc.md)
-- [Segunda VM: disco vacío y cloud-init sin inyectar clave SSH](#segunda-vm-disco-vacío-y-cloud-init-sin-inyectar-clave-ssh)
-- [Teclado en VM: símbolos incorrectos (guion se convertía en /)](#teclado-en-vm-símbolos-incorrectos)   
+Cada informe documenta el problema, las causas, el diagnóstico, la solución y su verificación.
 
-### Segunda VM: disco vacío y cloud-init sin inyectar clave SSH
+- [Troubleshooting: segunda VM, disco de arranque y clave SSH](docs/troubleshooting/second-vm-cloud-init-ssh.md)
+- [Troubleshooting: distribución del teclado en la VM](docs/troubleshooting/keyboard-layout-vm.md)
+- [Troubleshooting: consola gráfica de QEMU bajo Wayland](docs/troubleshooting/qemu-wayland-vnc.md)
 
-**Causa 1 — Disco vacío:**
 
-`--disk path=...,size=10` crea un disco en blanco, no copia la cloud image.
+## Estructura del repositorio
 
-**Solución:** Usar la cloud image directamente como disco:
-
-    sudo cp noble-server-cloudimg-amd64.img ubuntu-24.04-node2.img
-    sudo virt-install \
-      --name ubuntu-24.04-node2 \
-      --ram 2048 \
-      --vcpus 1 \
-      --disk path=/var/lib/libvirt/images/ubuntu-24.04-node2.img,format=raw \
-      --network network=default \
-      --os-variant ubuntu24.04 \
-      --import \
-      --noautoconsole
-
-**Causa 2 — Cloud-init no inyecta `ssh_authorized_keys`:**
-
-El usuario se crea pero la clave no llega a `authorized_keys`.
-
-**Solución:** Inyectar la clave con `virt-customize` antes de arrancar:
-
-    sudo virsh destroy ubuntu-24.04-node2
-    sudo virt-customize -a /var/lib/libvirt/images/ubuntu-24.04-node2.img \
-      --run-command "mkdir -p /home/aliciaserver/.ssh" \
-      --run-command "echo 'ssh-ed25519 <clave-publica>' > /home/aliciaserver/.ssh/authorized_keys" \
-      --run-command "chown -R aliciaserver:aliciaserver /home/aliciaserver/.ssh" \
-      --run-command "chmod 700 /home/aliciaserver/.ssh" \
-      --run-command "chmod 600 /home/aliciaserver/.ssh/authorized_keys"
-    sudo virsh start ubuntu-24.04-node2
-
-**Nota:** Si el usuario ya existe (creado por cloud-init), omitir `useradd` — da error.   
-
-### Teclado en VM: símbolos incorrectos (guion se convertía en /)
-
-**Síntoma:** Al escribir en la consola de la VM (VNC/virt-viewer), el guion `-` aparecía como `/` y otros símbolos estaban desfasados.
-
-**Causa:** El keymap del guest estaba en `en-US` (o similar) en lugar de `es`.
-
-**Solución:** Corregir el keymap en el disco con la VM apagada:
-
-```bash
-sudo virsh destroy ubuntu-24.04
-sudo virt-customize -a /var/lib/libvirt/images/ubuntu-24.04.qcow2 \
-  --run-command "echo 'XKBLAYOUT=es' > /etc/default/keyboard && echo 'XKBVARIANT=' >> /etc/default/keyboard && echo 'XKBOPTIONS=' >> /etc/default/keyboard"
-sudo virsh start ubuntu-24.04   
-
+automation/       Inventarios, playbooks y roles de Ansible
+containers/       Configuraciones de contenedores
+docs/             Runbooks, decisiones y solución de problemas
+networking/       Laboratorios de red
+orchestration/    Laboratorios de orquestación
+storage/          Laboratorios de almacenamiento
+virtualization/   Configuraciones de KVM/libvirt y LXD
 
 ### Checklist general
 
-- [x] Preparar el host para KVM/libvirt
-- [x] Crear la primera VM (cloud-init)
-- [x] SSH operativo en la VM
-- [x] Ansible instalado y primer playbook (nginx)
-- [x] Role nginx reutilizable
-- [x] Documentar CPU y red física
-- [x] LXD instalado y primer contenedor
-- [x] Docker / contenedores
-- [x] Segunda VM / multi-nodo
-- [ ] Arrancar `ubuntu-24.04-node2` + SSH key + añadir a inventory
-- [ ] Fijar IPs (reserva DHCP o netplan)
-- [ ] Documentar red y almacenamiento en `docs/`
-- [ ] Roles reutilizables en `automation/ansible/roles/`
-- [ ] Red aislada o bridge
-- [ ] Ampliar el laboratorio   
+Entiendo: quieres que se muestre como Markdown renderizado, no dentro de un bloque con botón de copiar. Puedes dejarlo así:
+
+## Estructura del repositorio
+
+- `automation/` — Inventarios, playbooks y roles de Ansible.
+- `containers/` — Configuraciones de contenedores.
+- `docs/` — Runbooks, decisiones técnicas y troubleshooting.
+- `networking/` — Laboratorios de red.
+- `orchestration/` — Laboratorios de orquestación.
+- `storage/` — Laboratorios de almacenamiento.
+- `virtualization/` — Configuraciones de KVM/libvirt y LXD.
+
+## Progreso del proyecto
+
+### Completado
+
+- [x] Preparar el host para KVM/libvirt.
+- [x] Crear la primera VM mediante cloud-init.
+- [x] Habilitar el acceso SSH a la VM.
+- [x] Instalar Ansible y ejecutar el primer playbook.
+- [x] Desplegar Nginx mediante Ansible.
+- [x] Instalar LXD y crear un contenedor.
+- [x] Configurar Docker y los contenedores del laboratorio.
+
+### En curso
+
+- [ ] Arrancar `ubuntu-24.04-node2`, configurar su clave SSH y añadirla al inventario de Ansible.
+
+### Pendiente
+
+- [ ] Documentar los límites de CPU y la red física del host.
+- [ ] Completar la documentación de red y almacenamiento en `docs/`.
+- [ ] Crear roles reutilizables en `automation/ansible/roles/`.
+- [ ] Fijar las direcciones IP mediante una reserva DHCP o una configuración de red.
+- [ ] Probar una red aislada o en modo bridge.
+- [ ] Ampliar el laboratorio con nuevos escenarios de infraestructura.
